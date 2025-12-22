@@ -1,0 +1,27 @@
+{
+  "name": "finance-tracker",
+  "version": "1.0.0",
+  "description": "A simple web application to manage personal finances, including accounts, bills, and investments.",
+  "main": "src/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "vite preview"
+  },
+  "dependencies": {
+    "chart.js": "^4.5.1",
+    "vue": "^3.5.25"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.3",
+    "vite": "^7.3.0"
+  },
+  "keywords": [
+    "finance",
+    "tracker",
+    "vue",
+    "personal finance"
+  ],
+  "author": "",
+  "license": "MIT"
+}
