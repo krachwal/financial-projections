@@ -5,6 +5,7 @@ const defaultScenario = () => ({
     id: crypto.randomUUID(),
     name: 'Base Plan',
     cashBuffer: 1000,
+    savingsGoal: 0,
     allocation: {
         debt: 60,
         savings: 25,
@@ -23,6 +24,7 @@ const normalizeScenario = (scenario) => ({
     id: scenario.id || crypto.randomUUID(),
     name: scenario.name || 'Scenario',
     cashBuffer: Number(scenario.cashBuffer ?? 0),
+    savingsGoal: Number(scenario.savingsGoal ?? 0),
     allocation: {
         debt: Number(scenario.allocation?.debt ?? scenario.debtPriority ?? 0),
         savings: Number(scenario.allocation?.savings ?? scenario.savingsPriority ?? 0),

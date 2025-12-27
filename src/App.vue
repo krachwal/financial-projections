@@ -128,6 +128,7 @@ button {
   border-radius: 6px;
   cursor: pointer;
   color: #fff;
+  max-height: 36px;
   background: #3b82f6;
   transition: background 0.15s ease, transform 0.1s ease;
 }

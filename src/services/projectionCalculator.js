@@ -378,6 +378,7 @@ const calculateProjections = ({
 
     const allocation = normalizeAllocation(scenario?.allocation);
     const cashBuffer = Number(scenario?.cashBuffer || 0);
+    const savingsGoal = Math.max(0, Number(scenario?.savingsGoal || 0));
     const allocationWeight = allocation.debt + allocation.savings + allocation.investments || 1;
 
     const includeOptionalBills = scenario?.includeOptionalBills ?? true;
@@ -875,7 +876,19 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
             }
         });
 
-        const availableForAllocation = Math.max(primaryBalance - cashBuffer, 0);
+        let availableForAllocation = Math.max(primaryBalance - cashBuffer, 0);
+
+        if (savingsGoal > 0 && savingsBalance < savingsGoal && availableForAllocation > 0) {
+            const remainingGoal = Math.max(savingsGoal - savingsBalance, 0);
+            const toSave = Math.min(availableForAllocation, remainingGoal);
+            if (toSave > 0) {
+                primaryBalance -= toSave;
+                savingsBalance += toSave;
+                cumulativeSavingsAdded += toSave;
+                availableForAllocation -= toSave;
+            }
+        }
+
         if (availableForAllocation > 0 && allocationWeight > 0) {
             const debtTarget = (availableForAllocation * allocation.debt) / allocationWeight;
             const savingsTarget = (availableForAllocation * allocation.savings) / allocationWeight;

@@ -11,6 +11,10 @@
           <label for="cashBuffer">Cash Buffer ($)</label>
           <input type="number" v-model.number="scenarioForm.cashBuffer" min="0" />
         </div>
+        <div>
+          <label for="savingsGoal">Savings Goal ($)</label>
+          <input type="number" v-model.number="scenarioForm.savingsGoal" min="0" />
+        </div>
       </div>
       <div class="allocation-row">
         <div>
@@ -55,15 +59,18 @@
     <ul>
       <li v-for="scen in scenarios" :key="scen.id">
         <div>
-          <strong>{{ scen.name }}</strong>
-          <span>Buffer: {{ formatCurrency(scen.cashBuffer) }}</span>
+          <strong>{{ scen.name }}&nbsp;</strong>
+          <span>Buffer: {{ formatCurrency(scen.cashBuffer) }}</span><br/>
+          <span v-if="scen.savingsGoal && scen.savingsGoal > 0">Savings Goal: {{ formatCurrency(scen.savingsGoal) }}</span>
+          <br/>
           <span>
-            Allocation → Debt {{ scen.allocation.debt }}% · Savings {{ scen.allocation.savings }}% · Investments
+            Allocation: Debt {{ scen.allocation.debt }}% · Savings {{ scen.allocation.savings }}% · Investments
             {{ scen.allocation.investments }}%
           </span>
-          <span>Optional Bills: {{ scen.includeOptionalBills ? 'Included' : 'Excluded' }}</span>
+          <span>&nbsp;(Optional Bills {{ scen.includeOptionalBills ? 'Included' : 'Excluded' }})&nbsp;</span>
+          <br/>
           <span>
-            Investment Split → Taxable {{ scen.investmentBreakdown.taxable }}% · Roth {{ scen.investmentBreakdown.roth }}% ·
+            Investment Split: Taxable {{ scen.investmentBreakdown.taxable }}% · Roth {{ scen.investmentBreakdown.roth }}% ·
             401(k) {{ scen.investmentBreakdown.retirement }}%
           </span>
         </div>
@@ -90,6 +97,7 @@ export default {
     const scenarioForm = ref({
       name: 'New Scenario',
       cashBuffer: 1000,
+      savingsGoal: 0,
       debtPriority: 60,
       savingsPriority: 25,
       investmentPriority: 15,
@@ -119,6 +127,7 @@ export default {
       scenariosStore.addScenario({
         name: scenarioForm.value.name,
         cashBuffer: scenarioForm.value.cashBuffer,
+        savingsGoal: scenarioForm.value.savingsGoal,
         includeOptionalBills: scenarioForm.value.includeOptionalBills,
         allocation: {
           debt: Math.round((scenarioForm.value.debtPriority / total) * 100),
