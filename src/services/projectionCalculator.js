@@ -350,7 +350,13 @@ const normalizeInvestmentBreakdown = (breakdown) => {
     return normalized;
 };
 
-const formatLabel = (date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const formatLabel = (date) =>
+    date
+        .toLocaleDateString('en-US', {
+            month: '2-digit',
+            year: '2-digit',
+        })
+        .replace(',', '');
 
 const calculateProjections = ({
     accounts = [],
@@ -948,7 +954,7 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
             Math.max(bucketStartIndex + 1, Math.round((nextMonth - startDate) / MS_IN_DAY))
         );
         monthlyBuckets.push({
-            label: monthCursor.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+            label: formatLabel(monthCursor),
             start: bucketStartIndex,
             end: bucketEndIndex,
         });
