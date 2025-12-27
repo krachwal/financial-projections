@@ -27,6 +27,14 @@
       <canvas ref="debtCanvas"></canvas>
     </section>
     <section class="chart-section">
+      <h2>Month-End Credit Card Balances</h2>
+      <canvas ref="debtCcBalanceCanvas"></canvas>
+    </section>
+    <section class="chart-section">
+      <h2>Month-End Loan &amp; Mortgage Balances</h2>
+      <canvas ref="debtLoanBalanceCanvas"></canvas>
+    </section>
+    <section class="chart-section">
       <h2>Cumulative Allocations</h2>
       <canvas ref="allocationCanvas"></canvas>
     </section>
@@ -54,12 +62,16 @@ export default {
     const balanceCanvas = ref(null);
     const debtOnlyCanvas = ref(null);
     const debtCanvas = ref(null);
+    const debtCcBalanceCanvas = ref(null);
+    const debtLoanBalanceCanvas = ref(null);
     const investmentForecastCanvas = ref(null);
     const allocationCanvas = ref(null);
 
     const balanceChart = ref(null);
     const debtOnlyChart = ref(null);
     const debtChart = ref(null);
+    const debtCcBalanceChart = ref(null);
+    const debtLoanBalanceChart = ref(null);
     const investmentForecastChart = ref(null);
     const allocationChart = ref(null);
 
@@ -102,7 +114,15 @@ export default {
     const projectionData = computed(() => calculateProjections(projectionInputs.value));
 
     const destroyCharts = () => {
-      [balanceChart, debtOnlyChart, debtChart, investmentForecastChart, allocationChart].forEach((chartRef) => {
+      [
+        balanceChart,
+        debtOnlyChart,
+        debtChart,
+        debtCcBalanceChart,
+        debtLoanBalanceChart,
+        investmentForecastChart,
+        allocationChart,
+      ].forEach((chartRef) => {
         if (chartRef.value) {
           chartRef.value.destroy();
           chartRef.value = null;
@@ -167,6 +187,8 @@ export default {
         !debtOnlyCanvas.value ||
         !investmentForecastCanvas.value ||
         !debtCanvas.value ||
+        !debtCcBalanceCanvas.value ||
+        !debtLoanBalanceCanvas.value ||
         !allocationCanvas.value
       ) {
         return;
@@ -254,6 +276,38 @@ export default {
         options: stackedBarOptions('Monthly Debt Payments ($)'),
       });
 
+      const ccBalanceBreakdown = data.creditCardBalanceBreakdown || { labels: [], datasets: [] };
+      debtCcBalanceChart.value = new Chart(debtCcBalanceCanvas.value.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ccBalanceBreakdown.labels,
+          datasets: (ccBalanceBreakdown.datasets || []).map((dataset) => ({
+            label: dataset.label,
+            data: dataset.data,
+            backgroundColor: dataset.backgroundColor || '#475569',
+            stack: 'debtBalanceStack',
+            borderWidth: 0,
+          })),
+        },
+        options: stackedBarOptions('Month-End Credit Card Balances ($)'),
+      });
+
+      const loanBalanceBreakdown = data.loanBalanceBreakdown || { labels: [], datasets: [] };
+      debtLoanBalanceChart.value = new Chart(debtLoanBalanceCanvas.value.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: loanBalanceBreakdown.labels,
+          datasets: (loanBalanceBreakdown.datasets || []).map((dataset) => ({
+            label: dataset.label,
+            data: dataset.data,
+            backgroundColor: dataset.backgroundColor || '#475569',
+            stack: 'loanBalanceStack',
+            borderWidth: 0,
+          })),
+        },
+        options: stackedBarOptions('Month-End Loan & Mortgage Balances ($)'),
+      });
+
       investmentForecastChart.value = new Chart(investmentForecastCanvas.value.getContext('2d'), {
         type: 'line',
         data: {
@@ -316,7 +370,7 @@ export default {
       { immediate: true }
     );
 
-    watch([debtOnlyCanvas, balanceCanvas, investmentForecastCanvas, debtCanvas, allocationCanvas], () => {
+    watch([debtOnlyCanvas, balanceCanvas, investmentForecastCanvas, debtCanvas, debtCcBalanceCanvas, debtLoanBalanceCanvas, allocationCanvas], () => {
       if (projectionData.value) {
         renderCharts(projectionData.value);
       }
@@ -335,6 +389,8 @@ export default {
       debtOnlyCanvas,
       investmentForecastCanvas,
       debtCanvas,
+      debtCcBalanceCanvas,
+      debtLoanBalanceCanvas,
       allocationCanvas,
     };
   },

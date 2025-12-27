@@ -548,8 +548,10 @@ const debtMeta = debtStates.map((debt, index) => ({
     dailyRate: Number(debt.dailyRate || 0),
 }));
 const debtPaymentLog = new Map();
+const debtBalanceLog = new Map();
 debtMeta.forEach((meta) => {
     debtPaymentLog.set(meta.id, Array(totalDays).fill(0));
+    debtBalanceLog.set(meta.id, Array(totalDays).fill(0));
 });
 const recordDebtPayment = (debtId, amount, dayIndex) => {
     if (!amount || dayIndex < 0 || dayIndex >= totalDays) {
@@ -935,6 +937,14 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
         const freeCash = Math.max(primaryBalance - cashBuffer, 0);
         investmentBalance = taxableInvestmentBalance + rothInvestmentBalance + retirementInvestmentBalance;
 
+        debtStates.forEach((debt, idx) => {
+            const meta = debtMeta[idx];
+            const log = meta ? debtBalanceLog.get(meta.id) : null;
+            if (log && day < log.length) {
+                log[day] = Number(Math.max(0, debt.balance).toFixed(2));
+            }
+        });
+
         cashBalances.push(primaryBalance);
         debtBalances.push(totalDebt);
         savingsBalances.push(savingsBalance);
@@ -997,6 +1007,9 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
     const sortedDebtMeta = debtMeta
         .slice()
         .sort((a, b) => b.dailyRate - a.dailyRate || a.name.localeCompare(b.name));
+    const creditCardMeta = sortedDebtMeta.filter((meta) => meta.type === 'creditCard');
+    const loanMeta = sortedDebtMeta.filter((meta) => meta.type !== 'creditCard');
+
     const debtPaymentDatasets = sortedDebtMeta.map((meta, index) => {
         const log = debtPaymentLog.get(meta.id) || [];
         const data = monthlyBuckets.map((bucket) => {
@@ -1014,6 +1027,26 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
             data,
         };
     });
+    const buildBalanceDatasets = (metaList, offset = 0) =>
+        metaList.map((meta, idx) => {
+        const log = debtBalanceLog.get(meta.id) || [];
+        const data = monthlyBuckets.map((bucket) => {
+            const lastIndex = Math.min(bucket.end, log.length) - 1;
+            if (lastIndex < 0) return 0;
+            return Number((log[lastIndex] || 0).toFixed(2));
+        });
+        return {
+            id: meta.id,
+            label: meta.name,
+            type: meta.type,
+            backgroundColor: colorPalette[(offset + idx + 3) % colorPalette.length],
+            data,
+        };
+        });
+
+    const debtBalanceDatasets = buildBalanceDatasets(sortedDebtMeta);
+    const creditCardBalanceDatasets = buildBalanceDatasets(creditCardMeta);
+    const loanBalanceDatasets = buildBalanceDatasets(loanMeta);
 
     return {
         labels,
@@ -1036,6 +1069,18 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
         debtPaymentBreakdown: {
             labels: monthlyLabels,
             datasets: debtPaymentDatasets,
+        },
+        debtBalanceBreakdown: {
+            labels: monthlyLabels,
+            datasets: debtBalanceDatasets,
+        },
+        creditCardBalanceBreakdown: {
+            labels: monthlyLabels,
+            datasets: creditCardBalanceDatasets,
+        },
+        loanBalanceBreakdown: {
+            labels: monthlyLabels,
+            datasets: loanBalanceDatasets,
         },
     };
 };
