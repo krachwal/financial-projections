@@ -43,14 +43,14 @@
             Expiration Date
             <input type="date" v-model="promo.expirationDate" />
           </label>
-          <button type="button" @click="removePromo(index)">Remove</button>
+          <button type="button" class="delete" @click="removePromo(index)">Delete</button>
         </div>
         <button class="add-promo" type="button" @click="addPromo">Add Promo Balance</button>
       </div>
 
       <div class="actions">
         <button type="submit">{{ isEdit ? 'Update' : 'Add' }}</button>
-        <button type="button" @click="$emit('close')">Cancel</button>
+        <button type="button" class="secondary" @click="$emit('close')">Cancel</button>
       </div>
     </form>
   </div>
@@ -173,7 +173,6 @@ export default {
 }
 .promo-row button {
   margin: 0;
-  background: #dc2626;
   height: fit-content;
 }
 .add-promo {
@@ -187,8 +186,5 @@ export default {
 .actions {
   display: flex;
   gap: 10px;
-}
-.actions button:last-child {
-  background: #6b7280;
 }
 </style>

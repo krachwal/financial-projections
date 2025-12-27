@@ -11,16 +11,16 @@
       </label>
     </div>
     <section class="chart-section">
-      <h2>Cash Flow</h2>
-      <canvas ref="cashCanvas"></canvas>
-    </section>
-    <section class="chart-section">
       <h2>Debt Burndown</h2>
       <canvas ref="debtOnlyCanvas"></canvas>
     </section>
     <section class="chart-section">
       <h2>Savings &amp; Investments Growth</h2>
       <canvas ref="balanceCanvas"></canvas>
+    </section>
+    <section class="chart-section">
+      <h2>Investment Value Forecast</h2>
+      <canvas ref="investmentForecastCanvas"></canvas>
     </section>
     <section class="chart-section">
       <h2>Monthly Debt Payments</h2>
@@ -51,16 +51,16 @@ import donationsStore from '../stores/donations.js';
 export default {
   name: 'ProjectionChart',
   setup() {
-    const cashCanvas = ref(null);
     const balanceCanvas = ref(null);
     const debtOnlyCanvas = ref(null);
     const debtCanvas = ref(null);
+    const investmentForecastCanvas = ref(null);
     const allocationCanvas = ref(null);
 
-    const cashChart = ref(null);
     const balanceChart = ref(null);
     const debtOnlyChart = ref(null);
     const debtChart = ref(null);
+    const investmentForecastChart = ref(null);
     const allocationChart = ref(null);
 
     const activeScenario = computed(() => scenariosStore.getActiveScenario());
@@ -80,6 +80,7 @@ export default {
         id: plan.id,
         balance: Number(plan.balance || 0),
         bucket: plan.bucket || 'taxable',
+        growthRate: Number(plan.targetGrowthRate || 0),
       }));
 
       return {
@@ -101,7 +102,7 @@ export default {
     const projectionData = computed(() => calculateProjections(projectionInputs.value));
 
     const destroyCharts = () => {
-      [cashChart, balanceChart, debtOnlyChart, debtChart, allocationChart].forEach((chartRef) => {
+      [balanceChart, debtOnlyChart, debtChart, investmentForecastChart, allocationChart].forEach((chartRef) => {
         if (chartRef.value) {
           chartRef.value.destroy();
           chartRef.value = null;
@@ -162,9 +163,9 @@ export default {
     const renderCharts = (data) => {
       destroyCharts();
       if (
-        !cashCanvas.value ||
         !balanceCanvas.value ||
         !debtOnlyCanvas.value ||
+        !investmentForecastCanvas.value ||
         !debtCanvas.value ||
         !allocationCanvas.value
       ) {
@@ -181,31 +182,6 @@ export default {
         tension: 0.2,
         fill: false,
       };
-
-      cashChart.value = new Chart(cashCanvas.value.getContext('2d'), {
-        type: 'line',
-        data: {
-          labels: data.labels,
-          datasets: [
-            {
-              label: 'Cash on Hand',
-              data: data.cashBalances,
-              borderColor: '#2563eb',
-              backgroundColor: 'rgba(37, 99, 235, 0.08)',
-              ...thinLine,
-            },
-            {
-              label: 'Free Cash (above buffer)',
-              data: data.freeCash,
-              borderColor: '#0d9488',
-              backgroundColor: '#0d9488',
-              borderDash: [6, 4],
-              ...thinLine,
-            },
-          ],
-        },
-        options: baseOptions('Cash ($)'),
-      });
 
       debtOnlyChart.value = new Chart(debtOnlyCanvas.value.getContext('2d'), {
         type: 'line',
@@ -239,8 +215,8 @@ export default {
             {
               label: 'Taxable Investments',
               data: data.investmentBreakdownBalances?.taxable || data.investmentBalances,
-              borderColor: '#9333ea',
-              backgroundColor: '#9333ea',
+              borderColor: '#008080',
+              backgroundColor: '#008080',
               ...thinLine,
             },
             {
@@ -276,6 +252,23 @@ export default {
           })),
         },
         options: stackedBarOptions('Monthly Debt Payments ($)'),
+      });
+
+      investmentForecastChart.value = new Chart(investmentForecastCanvas.value.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [
+            {
+              label: 'Projected Investment Value',
+              data: data.investmentForecast || [],
+              borderColor: '#0ea5e9',
+              backgroundColor: 'rgba(14, 165, 233, 0.08)',
+              ...thinLine,
+            },
+          ],
+        },
+        options: baseOptions('Projected Value ($)'),
       });
 
       allocationChart.value = new Chart(allocationCanvas.value.getContext('2d'), {
@@ -323,7 +316,7 @@ export default {
       { immediate: true }
     );
 
-    watch([cashCanvas, debtOnlyCanvas, balanceCanvas, debtCanvas, allocationCanvas], () => {
+    watch([debtOnlyCanvas, balanceCanvas, investmentForecastCanvas, debtCanvas, allocationCanvas], () => {
       if (projectionData.value) {
         renderCharts(projectionData.value);
       }
@@ -338,9 +331,9 @@ export default {
     return {
       projectionHorizonYears,
       horizonOptions,
-      cashCanvas,
       balanceCanvas,
       debtOnlyCanvas,
+      investmentForecastCanvas,
       debtCanvas,
       allocationCanvas,
     };
@@ -379,7 +372,7 @@ export default {
 }
 
 .chart-section {
-  padding: 12px;
+  padding: 12px 12px 36px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   background: #fff;

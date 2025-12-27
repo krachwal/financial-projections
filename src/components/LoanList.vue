@@ -4,15 +4,15 @@
     <ul>
       <li v-for="loan in loans" :key="loan.id">
         <div class="details">
-          <strong>{{ loan.name }}</strong>
+          <strong>{{ loan.name }}&nbsp;</strong>
           <span>Balance: {{ formatCurrency(loan.principalBalance) }}</span>
           <span>Rate: {{ loan.interestRate }}%</span>
           <span>Payment: {{ formatCurrency(loan.monthlyPayment) }}</span>
           <span>Next Due: {{ loan.nextPaymentDate }}</span>
         </div>
-        <div class="actions">
-          <button @click="editLoan(loan)">Edit</button>
-          <button @click="removeLoan(loan.id)">Delete</button>
+        <div class="button-row">
+          <button class="secondary" @click="editLoan(loan)">Edit</button>
+          <button class="delete" @click="removeLoan(loan.id)">Delete</button>
         </div>
       </li>
     </ul>
@@ -119,20 +119,6 @@ li {
 .details span {
   margin-right: 12px;
   color: #4b5563;
-}
-
-.actions button,
-button {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background: #2563eb;
-  color: white;
-}
-
-.actions button:last-child {
-  background: #dc2626;
 }
 
 .empty {

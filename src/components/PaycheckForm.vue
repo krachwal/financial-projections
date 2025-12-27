@@ -45,14 +45,14 @@
             Percentage
             <input type="number" v-model.number="target.percentage" min="0" step="0.1" />
           </label>
-          <button type="button" @click="removeDepositTarget(index)">Remove</button>
+          <button type="button" class="delete" @click="removeDepositTarget(index)">Delete</button>
         </div>
         <button type="button" class="add-target" @click="addDepositTarget">Add Deposit Target</button>
       </div>
 
       <div class="actions">
         <button type="submit">{{ isEditing ? 'Update Income' : 'Add Income' }}</button>
-        <button type="button" v-if="isEditing" @click="resetForm">Cancel</button>
+        <button type="button" class="secondary" v-if="isEditing" @click="resetForm">Cancel</button>
       </div>
     </form>
 
@@ -77,8 +77,10 @@
             <td>{{ income.nextPayDate }}</td>
             <td>{{ formatDepositTargets(income.depositTargets) }}</td>
             <td>
-              <button @click="editIncome(income)">Edit</button>
-              <button @click="removeIncome(income.id)">Delete</button>
+              <div class="button-row">
+                <button class="secondary" @click="editIncome(income)">Edit</button>
+                <button class="delete" @click="removeIncome(income.id)">Delete</button>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -255,19 +257,6 @@ select {
   margin-bottom: 16px;
 }
 
-button {
-  padding: 6px 12px;
-  border-radius: 4px;
-  border: none;
-  cursor: pointer;
-  background: #2563eb;
-  color: white;
-}
-
-button[type='button'] {
-  background: #6b7280;
-}
-
 .income-list table {
   width: 100%;
   border-collapse: collapse;
@@ -312,10 +301,9 @@ button[type='button'] {
 }
 .deposit-row button {
   margin: 0;
-  background: #dc2626;
 }
 .add-target {
-  background: #059669;
+  background: #3b82f6;
   margin-top: 4px;
 }
 </style>

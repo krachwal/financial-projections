@@ -67,14 +67,14 @@
             401(k) {{ scen.investmentBreakdown.retirement }}%
           </span>
         </div>
-        <div class="scenario-actions">
-          <button @click="activateScenario(scen.id)" :disabled="activeScenarioId === scen.id">
+        <div class="scenario-actions button-row">
+          <button class="secondary" @click="activateScenario(scen.id)" :disabled="activeScenarioId === scen.id">
             {{ activeScenarioId === scen.id ? 'Active' : 'Activate' }}
           </button>
-          <button @click="toggleOptionalBills(scen.id, !scen.includeOptionalBills)">
+          <button class="secondary" @click="toggleOptionalBills(scen.id, !scen.includeOptionalBills)">
             {{ scen.includeOptionalBills ? 'Exclude Optional Bills' : 'Include Optional Bills' }}
           </button>
-          <button @click="removeScenario(scen.id)">Remove</button>
+          <button class="delete" @click="removeScenario(scen.id)">Delete</button>
         </div>
       </li>
     </ul>

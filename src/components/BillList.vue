@@ -3,10 +3,14 @@
     <h2>Bills</h2>
     <ul>
       <li v-for="bill in bills" :key="bill.id">
-        {{ bill.name }} - {{ formatCurrency(bill.amount) }} ({{ bill.frequency }})
-        <span v-if="bill.optional" class="optional-tag">Optional</span>
-        <button @click="editBill(bill)">Edit</button>
-        <button @click="removeBill(bill.id)">Delete</button>
+        <span>
+          {{ bill.name }} - {{ formatCurrency(bill.amount) }} ({{ bill.frequency }})
+          <span v-if="bill.optional" class="optional-tag">Optional</span>
+        </span>
+        <div class="button-row">
+          <button class="secondary" @click="editBill(bill)">Edit</button>
+          <button class="delete" @click="removeBill(bill.id)">Delete</button>
+        </div>
       </li>
     </ul>
     <button @click="showBillForm = true">Add Bill</button>
@@ -84,9 +88,10 @@ ul {
 }
 li {
   margin: 0.5rem 0;
-}
-button {
-  margin-left: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 .optional-tag {
   margin-left: 8px;

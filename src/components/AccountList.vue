@@ -3,9 +3,11 @@
     <h2>Account Balances</h2>
     <ul>
       <li v-for="account in accounts" :key="account.id">
-        {{ account.name }}: {{ formatCurrency(account.balance) }}
-        <button @click="editAccount(account)">Edit</button>
-        <button @click="removeAccount(account.id)">Delete</button>
+        <span>{{ account.name }}: {{ formatCurrency(account.balance) }}</span>
+        <div class="button-row">
+          <button class="secondary" @click="editAccount(account)">Edit</button>
+          <button class="delete" @click="removeAccount(account.id)">Delete</button>
+        </div>
       </li>
     </ul>
     <button @click="showAccountForm = true">Add Account</button>
@@ -87,8 +89,9 @@ ul {
 }
 li {
   margin: 5px 0;
-}
-button {
-  margin-left: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 </style>

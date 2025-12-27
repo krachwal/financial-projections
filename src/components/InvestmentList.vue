@@ -4,6 +4,9 @@
     <p class="helper">
       Track each investment account's balance alongside its recurring contributions and destination.
     </p>
+    <p class="helper note">
+      Historical S&amp;P 500 returns average roughly 7% annually after inflation—use that as a long-term benchmark when planning.
+    </p>
 
     <table v-if="investments.length">
       <thead>
@@ -32,8 +35,10 @@
             <span v-else>—</span>
           </td>
           <td>
-            <button @click="editInvestment(plan)">Edit</button>
-            <button class="delete" @click="removeInvestment(plan.id)">Delete</button>
+            <div class="button-row">
+              <button class="secondary" @click="editInvestment(plan)">Edit</button>
+              <button class="delete" @click="removeInvestment(plan.id)">Delete</button>
+            </div>
           </td>
         </tr>
       </tbody>
@@ -144,6 +149,9 @@ export default {
   margin: 0 0 12px;
   font-size: 0.9rem;
 }
+.helper.note {
+  font-size: 0.85rem;
+}
 
 table {
   width: 100%;
@@ -168,21 +176,7 @@ td {
   margin: 16px 0;
 }
 
-button {
-  padding: 6px 10px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background: #2563eb;
-  color: #fff;
-  margin-right: 4px;
-}
-
-button.delete {
-  background: #dc2626;
-}
-
 .add-btn {
-  background: #059669;
+  background: #3b82f6;
 }
 </style>

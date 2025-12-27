@@ -5,7 +5,7 @@
       <ul>
         <li v-for="mortgage in mortgages" :key="mortgage.id">
           <div class="details">
-            <strong>{{ mortgage.name }}</strong>
+            <strong>{{ mortgage.name }}&nbsp;</strong>
             <span>Balance: {{ formatCurrency(mortgage.principalBalance) }}</span>
             <span>Rate: {{ mortgage.interestRate }}%</span>
             <span>P&I: {{ formatCurrency(mortgage.monthlyPayment) }}</span>
@@ -13,9 +13,9 @@
             <span>Ins: {{ formatCurrency(mortgage.insuranceMonthly) }}</span>
             <span>Next Due: {{ mortgage.nextPaymentDate }}</span>
           </div>
-          <div class="actions">
-            <button @click="editMortgage(mortgage)">Edit</button>
-            <button @click="removeMortgage(mortgage.id)">Remove</button>
+          <div class="button-row">
+            <button class="secondary" @click="editMortgage(mortgage)">Edit</button>
+            <button class="delete" @click="removeMortgage(mortgage.id)">Delete</button>
           </div>
         </li>
       </ul>
@@ -115,20 +115,6 @@ li {
   display: inline-block;
   margin-right: 12px;
   color: #4b5563;
-}
-
-.actions button,
-button {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background: #2563eb;
-  color: white;
-}
-
-.actions button:last-child {
-  background: #dc2626;
 }
 
 .empty {

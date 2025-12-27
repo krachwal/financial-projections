@@ -126,17 +126,4 @@ input {
   gap: 10px;
   margin-top: 10px;
 }
-
-button {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background: #2563eb;
-  color: white;
-}
-
-button[type='button'] {
-  background: #6b7280;
-}
 </style>

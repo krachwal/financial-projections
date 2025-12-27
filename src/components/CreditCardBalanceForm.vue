@@ -7,7 +7,7 @@
         <input type="number" v-model.number="balance.amount" placeholder="Amount" required />
         <label>APR:</label>
         <input type="number" v-model.number="balance.apr" placeholder="APR (%)" required />
-        <button type="button" @click="removeBalance(index)">Remove</button>
+        <button type="button" class="delete" @click="removeBalance(index)">Delete</button>
       </div>
       <button type="button" @click="addBalance">Add Another Balance</button>
       <button type="submit">Submit</button>
@@ -52,8 +52,5 @@ label {
 }
 input {
   margin-bottom: 0.5rem;
-}
-button {
-  margin-top: 1rem;
 }
 </style>

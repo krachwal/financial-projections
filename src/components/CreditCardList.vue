@@ -14,8 +14,10 @@
             Promo Balance: {{ formatCurrency(promo.amount) }} @ {{ promo.apr }}% until {{ promo.expirationDate || 'n/a' }}
           </li>
         </ul>
-        <button @click="editCard(card)">Edit</button>
-        <button @click="deleteCard(card.id)">Delete</button>
+        <div class="button-row">
+          <button class="secondary" @click="editCard(card)">Edit</button>
+          <button class="delete" @click="deleteCard(card.id)">Delete</button>
+        </div>
       </li>
     </ul>
     <button @click="showCardForm = true">Add Credit Card</button>
@@ -93,9 +95,10 @@ ul {
 }
 li {
   margin: 0.5rem 0;
-}
-button {
-  margin-left: 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
 }
 .card-summary {
   display: flex;

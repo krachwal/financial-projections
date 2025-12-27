@@ -29,7 +29,7 @@
       </div>
       <div class="actions">
         <button type="submit">{{ isEditing ? 'Update Donation' : 'Add Donation' }}</button>
-        <button type="button" v-if="isEditing" @click="resetForm">Cancel</button>
+        <button type="button" class="secondary" v-if="isEditing" @click="resetForm">Cancel</button>
       </div>
     </form>
 
@@ -51,8 +51,10 @@
             <td>{{ donation.cadence }}</td>
             <td>{{ donation.nextDonationDate }}</td>
             <td>
-              <button @click="editDonation(donation)">Edit</button>
-              <button @click="removeDonation(donation.id)">Delete</button>
+              <div class="button-row">
+                <button class="secondary" @click="editDonation(donation)">Edit</button>
+                <button class="delete" @click="removeDonation(donation.id)">Delete</button>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -164,19 +166,6 @@ select {
   display: flex;
   gap: 10px;
   margin: 12px 0;
-}
-
-button {
-  padding: 6px 12px;
-  border-radius: 4px;
-  border: none;
-  cursor: pointer;
-  background: #2563eb;
-  color: white;
-}
-
-button[type='button'] {
-  background: #6b7280;
 }
 
 table {

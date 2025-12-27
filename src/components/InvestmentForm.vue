@@ -159,17 +159,4 @@ select {
   gap: 10px;
   justify-content: flex-end;
 }
-
-button {
-  padding: 8px 14px;
-  border-radius: 4px;
-  border: none;
-  cursor: pointer;
-  background: #2563eb;
-  color: #fff;
-}
-
-button.secondary {
-  background: #6b7280;
-}
 </style>

@@ -385,6 +385,7 @@ const calculateProjections = ({
         id: plan?.id || `investment-plan-${index}`,
         bucket: (plan?.bucket || 'taxable').toLowerCase(),
         balance: Number(plan?.balance || 0),
+        growthRate: Number(plan?.growthRate ?? plan?.targetGrowthRate ?? scenario?.investmentGrowthRate ?? 0.07),
     }));
     const accountMap = new Map(normalizedAccounts.map((account) => [account.id, account]));
     const primaryAccount = normalizedAccounts.find((account) => account.primary) || normalizedAccounts[0] || null;
@@ -660,21 +661,59 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
     const debtAllocatedSeries = [];
     const savingsAllocatedSeries = [];
     const investmentAllocatedSeries = [];
+    const cumulativeInvestmentValueSeries = Array(totalDays).fill(0);
 
     let cumulativeDebtPaid = 0;
     let cumulativeSavingsAdded = 0;
     let cumulativeInvestmentsAdded = 0;
+    const annualInvestmentGrowthRate = Number(scenario?.investmentGrowthRate ?? 0.07);
+    const dailyInvestmentGrowthRate = annualInvestmentGrowthRate / 365;
+    const forecastPlans = normalizedInvestmentPlans.map((plan) => ({
+        bucket: plan.bucket,
+        growthRateDaily: (Number(plan.growthRate ?? annualInvestmentGrowthRate) || annualInvestmentGrowthRate) / 365,
+        forecastBalance: Number(plan.balance || 0),
+    }));
+
+    const mapBucketType = (type) => {
+        if (type === 'investment-roth' || type === 'roth') return 'roth';
+        if (type === 'investment-401k' || type === 'retirement') return 'retirement';
+        return 'taxable';
+    };
+
+    const ensureForecastBucket = (bucket) => {
+        const hasBucket = forecastPlans.some((plan) => plan.bucket === bucket);
+        if (!hasBucket) {
+            forecastPlans.push({
+                bucket,
+                growthRateDaily: dailyInvestmentGrowthRate,
+                forecastBalance: 0,
+            });
+        }
+    };
+
+    const addForecastContribution = (bucket, amount) => {
+        if (!amount) return;
+        ensureForecastBucket(bucket);
+        const plans = forecastPlans.filter((plan) => plan.bucket === bucket);
+        const total = plans.reduce((sum, plan) => sum + plan.forecastBalance, 0);
+        plans.forEach((plan) => {
+            const share = total > 0 ? (plan.forecastBalance / total) * amount : amount / plans.length;
+            plan.forecastBalance += share;
+        });
+    };
 
     const addToInvestmentBucket = (amount, type) => {
         if (!amount) return;
-        if (type === 'investment-roth') {
+        const bucket = mapBucketType(type);
+        if (bucket === 'roth') {
             rothInvestmentBalance += amount;
-        } else if (type === 'investment-401k') {
+        } else if (bucket === 'retirement') {
             retirementInvestmentBalance += amount;
         } else {
             taxableInvestmentBalance += amount;
         }
         cumulativeInvestmentsAdded += amount;
+        addForecastContribution(bucket, amount);
     };
 
     const handleIncomeDeposit = (amount, depositTargets = []) => {
@@ -853,7 +892,7 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
 
             if (investmentTarget > 0) {
                 const breakdownTotal =
-                    investmentBreakdown.taxable + investmentBreakdown.roth + investmentBreakdown.retirement || 1;
+                investmentBreakdown.taxable + investmentBreakdown.roth + investmentBreakdown.retirement || 1;
                 const taxableShare = (investmentTarget * investmentBreakdown.taxable) / breakdownTotal;
                 const rothShare = (investmentTarget * investmentBreakdown.roth) / breakdownTotal;
                 const retirementShare = investmentTarget - taxableShare - rothShare;
@@ -888,6 +927,11 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
         debtAllocatedSeries.push(cumulativeDebtPaid);
         savingsAllocatedSeries.push(cumulativeSavingsAdded);
         investmentAllocatedSeries.push(cumulativeInvestmentsAdded);
+        forecastPlans.forEach((plan) => {
+            plan.forecastBalance += plan.forecastBalance * plan.growthRateDaily;
+        });
+        const investmentForecastValue = forecastPlans.reduce((sum, plan) => sum + plan.forecastBalance, 0);
+        cumulativeInvestmentValueSeries[day] = Number(investmentForecastValue.toFixed(2));
     }
 
     const monthlyBuckets = [];
@@ -969,6 +1013,7 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
             savings: savingsAllocatedSeries,
             investments: investmentAllocatedSeries,
         },
+        investmentForecast: cumulativeInvestmentValueSeries,
         debtPaymentBreakdown: {
             labels: monthlyLabels,
             datasets: debtPaymentDatasets,
