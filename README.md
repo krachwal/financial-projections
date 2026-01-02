@@ -10,8 +10,8 @@ Finance Tracker is a simple web application designed to help users manage their 
 - **Credit Card Tracking**: Manage credit card balances, APRs, and split balances.
 - **Investment Tracking**: Monitor investment account balances and scheduled investments.
 - **Extra Payments**: Track extra payments on debts and savings.
-- **Scenario Visualization**: Create scenarios to visualize debt repayment and savings goals over time.
-- **Projection Charts**: Visualize financial data over time based on user inputs.
+- **Scenarios & Allocation**: Create reusable allocation scenarios (debt / savings / investments), set cash buffers and savings goals, and include/exclude optional bills to see different strategies.
+- **Projection Charts**: Multi-year projections with line and stacked-bar charts to show debt burndown, savings & investments, investment growth, monthly debt payments, and cumulative allocations.
 
 ## Project Structure
 ```
@@ -80,5 +80,20 @@ finance-tracker
 - Navigate through the components to manage accounts, bills, and investments.
 - Utilize the scenario panel to create projections and visualize your financial goals.
 
+### Scenarios
+- Set cash buffer and a target savings goal (savings is prioritized until the goal is hit).
+- Define an allocation split across debt, savings, and investments, and choose whether to include optional bills.
+- Define how investment allocations split across taxable, Roth, and 401(k)/traditional buckets.
+- Toggle scenarios on/off without losing data.
+
+### Charts
+- **Debt Burndown**: Line chart of total debt over time.
+- **Savings & Investments**: Line chart showing savings plus investments by bucket (taxable, Roth, 401k/traditional).
+- **Investment Value Forecast**: Projects investment growth using per-account growth rates and contributions.
+- **Monthly Debt Payments**: Stacked bars of monthly payments per debt.
+- **Month-End Balances (Credit Cards & Loans/Mortgages)**: Separate stacked bars for month-end balances by debt.
+- **Cumulative Allocations**: Lines showing total dollars allocated to debt, savings, and investments.
+- Horizon selector supports 1/2/3/5/10/15/20 year projections; x-axis labels use `MM/YY`.
+
 ## License
-This project is open-source and available for personal use.
+See `LICENSE` for the noncommercial license terms.
