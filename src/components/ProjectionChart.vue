@@ -158,6 +158,7 @@ export default {
           },
         },
         y: {
+          beginAtZero: true,
           title: {
             display: true,
             text: label,
@@ -380,7 +381,7 @@ export default {
       destroyCharts();
     });
 
-    const horizonOptions = [1, 2, 3, 5, 10, 15, 20];
+    const horizonOptions = [1, 2, 3, 5, 7, 10, 15, 20];
 
     return {
       projectionHorizonYears,

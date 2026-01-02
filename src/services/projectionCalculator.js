@@ -398,6 +398,10 @@ const calculateProjections = ({
     const primaryAccount = normalizedAccounts.find((account) => account.primary) || normalizedAccounts[0] || null;
     const primaryAccountId = primaryAccount?.id || 'primary';
 
+    const activeCreditCards = (creditCards || []).filter((card) => !card?.exclude);
+    const activeMortgages = (mortgages || []).filter((mortgage) => !mortgage?.exclude);
+    const activeLoans = (loans || []).filter((loan) => !loan?.exclude);
+
     const incomeSchedule = buildIncomeSchedule(paychecks, startDate, endDate, totalDays);
     const billSchedule = buildBillSchedule(filteredBills, startDate, endDate, totalDays);
     const scheduledInvestmentSchedule = buildScheduledInvestmentSchedule(
@@ -408,9 +412,9 @@ const calculateProjections = ({
     );
     const extraPaymentSchedule = buildExtraPaymentSchedule(extraPayments, startDate, totalDays);
     const donationSchedule = buildDonationSchedule(donations, startDate, endDate, totalDays);
-    const debtPaymentSchedule = buildDebtPaymentSchedule(creditCards, startDate, endDate, totalDays);
-    const mortgagePaymentSchedule = buildMortgagePaymentSchedule(mortgages, startDate, endDate, totalDays);
-    const loanPaymentSchedule = buildLoanPaymentSchedule(loans, startDate, endDate, totalDays);
+    const debtPaymentSchedule = buildDebtPaymentSchedule(activeCreditCards, startDate, endDate, totalDays);
+    const mortgagePaymentSchedule = buildMortgagePaymentSchedule(activeMortgages, startDate, endDate, totalDays);
+    const loanPaymentSchedule = buildLoanPaymentSchedule(activeLoans, startDate, endDate, totalDays);
 
     const isInvestmentAccountType = (type) =>
         type === 'investment' || type === 'investment-taxable' || type === 'investment-roth' || type === 'investment-401k';
@@ -525,15 +529,15 @@ const applyPaymentToCard = (cardState, amount, options = {}) => {
     return amount - remaining;
 };
 
-const creditCardStates = creditCards.map((card, index) => createCreditCardState(card, index));
-const mortgageDebtStates = mortgages.map((mortgage, index) => ({
+const creditCardStates = activeCreditCards.map((card, index) => createCreditCardState(card, index));
+const mortgageDebtStates = activeMortgages.map((mortgage, index) => ({
     id: mortgage?.id || `mortgage-${index}`,
     name: mortgage?.name || `Mortgage ${index + 1}`,
     type: 'mortgage',
     balance: Math.max(0, Number(mortgage?.principalBalance || 0)),
     dailyRate: Math.max(0, Number(mortgage?.interestRate || 0)) / 100 / 365,
 }));
-const loanDebtStates = loans.map((loan, index) => ({
+const loanDebtStates = activeLoans.map((loan, index) => ({
     id: loan?.id || `loan-${index}`,
     name: loan?.name || `Loan ${index + 1}`,
     type: 'loan',
@@ -842,7 +846,7 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
         });
 
         (mortgagePaymentSchedule[day] || []).forEach(({ mortgageIndex, payment, escrow }) => {
-            const debtIndex = creditCards.length + mortgageIndex;
+            const debtIndex = activeCreditCards.length + mortgageIndex;
             const mortgageState = debtStates[debtIndex];
             const outstanding = mortgageState ? Math.max(0, mortgageState.balance) : 0;
             if (outstanding <= 0) {
@@ -862,7 +866,7 @@ const applyDebtPayment = (amount, dayIndex, currentDate, mode = 'standard') => {
         });
 
         (loanPaymentSchedule[day] || []).forEach(({ loanIndex, payment }) => {
-            const debtIndex = creditCards.length + mortgages.length + loanIndex;
+            const debtIndex = activeCreditCards.length + activeMortgages.length + loanIndex;
             const loanState = debtStates[debtIndex];
             const outstanding = loanState ? Math.max(0, loanState.balance) : 0;
             if (outstanding <= 0) {

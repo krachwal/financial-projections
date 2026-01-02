@@ -8,6 +8,7 @@
           <span>Standard Balance: {{ formatCurrency(card.standardBalance ?? card.balance) }} @ {{ card.standardApr ?? card.apr }}%</span>
           <span>Min: {{ formatCurrency(card.minPayment) }}</span>
           <span>Next Due: {{ card.nextPaymentDate || 'n/a' }}</span>
+          <span v-if="card.exclude" class="excluded">Excluded from projections</span>
         </div>
         <ul class="promo-list" v-if="card.promoBalances && card.promoBalances.length">
           <li v-for="promo in card.promoBalances" :key="promo.id">
@@ -114,5 +115,9 @@ li {
   margin: 2px 0;
   font-size: 0.9rem;
   color: #4b5563;
+}
+.excluded {
+  color: #dc2626;
+  font-weight: 600;
 }
 </style>

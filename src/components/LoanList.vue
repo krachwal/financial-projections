@@ -9,6 +9,7 @@
           <span>Rate: {{ loan.interestRate }}%</span>
           <span>Payment: {{ formatCurrency(loan.monthlyPayment) }}</span>
           <span>Next Due: {{ loan.nextPaymentDate }}</span>
+          <span v-if="loan.exclude" class="excluded">Excluded from projections</span>
         </div>
         <div class="button-row">
           <button class="secondary" @click="editLoan(loan)">Edit</button>
@@ -119,6 +120,10 @@ li {
 .details span {
   margin-right: 12px;
   color: #4b5563;
+}
+.excluded {
+  color: #dc2626;
+  font-weight: 600;
 }
 
 .empty {

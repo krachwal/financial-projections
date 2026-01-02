@@ -29,6 +29,7 @@ const addCreditCard = (creditCard) => {
         standardApr: Number(creditCard?.standardApr ?? creditCard?.apr ?? 0),
         minPayment: Number(creditCard?.minPayment ?? 0),
         nextPaymentDate: creditCard?.nextPaymentDate || new Date().toISOString().split('T')[0],
+        exclude: Boolean(creditCard?.exclude),
         promoBalances: (creditCard?.promoBalances || []).map((promo) => ({
             id: createId(),
             amount: Number(promo?.amount ?? 0),
@@ -46,6 +47,7 @@ const updateCreditCard = (id, updatedCard) => {
             ...updatedCard,
             standardBalance: Number(updatedCard?.standardBalance ?? state.creditCards[index].standardBalance ?? state.creditCards[index].balance ?? 0),
             standardApr: Number(updatedCard?.standardApr ?? state.creditCards[index].standardApr ?? state.creditCards[index].apr ?? 0),
+            exclude: Boolean(updatedCard?.exclude ?? state.creditCards[index].exclude),
             promoBalances: (updatedCard?.promoBalances || state.creditCards[index].promoBalances || []).map((promo) => ({
                 id: promo?.id || createId(),
                 amount: Number(promo?.amount ?? 0),

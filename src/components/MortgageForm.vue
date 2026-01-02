@@ -30,6 +30,10 @@
         Next Payment Date
         <input type="date" v-model="draft.nextPaymentDate" required />
       </label>
+      <label class="checkbox-row">
+        <input type="checkbox" v-model="draft.exclude" />
+        Exclude this mortgage from projections
+      </label>
       <div class="actions">
         <button type="submit">{{ isEditing ? 'Save Changes' : 'Add Mortgage' }}</button>
         <button type="button" @click="$emit('close')">Cancel</button>
@@ -76,6 +80,7 @@ export default {
           propertyTaxMonthly: 0,
           insuranceMonthly: 0,
           nextPaymentDate: new Date().toISOString().split('T')[0],
+          exclude: false,
         };
       }
       return {
@@ -86,6 +91,7 @@ export default {
         propertyTaxMonthly: Number(mortgage.propertyTaxMonthly || 0),
         insuranceMonthly: Number(mortgage.insuranceMonthly || 0),
         nextPaymentDate: mortgage.nextPaymentDate || new Date().toISOString().split('T')[0],
+        exclude: Boolean(mortgage.exclude),
       };
     },
     submitForm() {
@@ -125,5 +131,13 @@ input {
   display: flex;
   gap: 10px;
   margin-top: 10px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #374151;
 }
 </style>

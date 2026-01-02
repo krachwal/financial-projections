@@ -29,6 +29,7 @@ const addLoan = (loan) => {
         interestRate: Number(loan?.interestRate ?? 0),
         monthlyPayment: Number(loan?.monthlyPayment ?? 0),
         nextPaymentDate: loan?.nextPaymentDate || new Date().toISOString().split('T')[0],
+        exclude: Boolean(loan?.exclude),
     });
 };
 
@@ -41,6 +42,7 @@ const updateLoan = (id, updatedLoan) => {
             principalBalance: Number(updatedLoan?.principalBalance ?? state.loans[index].principalBalance),
             interestRate: Number(updatedLoan?.interestRate ?? state.loans[index].interestRate),
             monthlyPayment: Number(updatedLoan?.monthlyPayment ?? state.loans[index].monthlyPayment),
+            exclude: Boolean(updatedLoan?.exclude ?? state.loans[index].exclude),
         };
     }
 };

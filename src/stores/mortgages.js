@@ -31,6 +31,7 @@ const addMortgage = (mortgage) => {
         propertyTaxMonthly: Number(mortgage?.propertyTaxMonthly ?? 0),
         insuranceMonthly: Number(mortgage?.insuranceMonthly ?? 0),
         nextPaymentDate: mortgage?.nextPaymentDate || new Date().toISOString().split('T')[0],
+        exclude: Boolean(mortgage?.exclude),
     });
 };
 
@@ -45,6 +46,7 @@ const updateMortgage = (id, updatedMortgage) => {
             monthlyPayment: Number(updatedMortgage?.monthlyPayment ?? state.mortgages[index].monthlyPayment),
             propertyTaxMonthly: Number(updatedMortgage?.propertyTaxMonthly ?? state.mortgages[index].propertyTaxMonthly),
             insuranceMonthly: Number(updatedMortgage?.insuranceMonthly ?? state.mortgages[index].insuranceMonthly),
+            exclude: Boolean(updatedMortgage?.exclude ?? state.mortgages[index].exclude),
         };
     }
 };

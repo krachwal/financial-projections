@@ -12,6 +12,7 @@
             <span>Tax: {{ formatCurrency(mortgage.propertyTaxMonthly) }}</span>
             <span>Ins: {{ formatCurrency(mortgage.insuranceMonthly) }}</span>
             <span>Next Due: {{ mortgage.nextPaymentDate }}</span>
+            <span v-if="mortgage.exclude" class="excluded">Excluded from projections</span>
           </div>
           <div class="button-row">
             <button class="secondary" @click="editMortgage(mortgage)">Edit</button>
@@ -115,6 +116,10 @@ li {
   display: inline-block;
   margin-right: 12px;
   color: #4b5563;
+}
+.excluded {
+  color: #dc2626;
+  font-weight: 600;
 }
 
 .empty {

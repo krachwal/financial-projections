@@ -23,6 +23,11 @@
         <input type="date" v-model="draft.nextPaymentDate" required />
       </div>
 
+      <label class="checkbox-row">
+        <input type="checkbox" v-model="draft.exclude" />
+        Exclude this card from projections
+      </label>
+
       <div class="promo-section">
         <h3>Promotional Balances</h3>
         <p class="helper">Add separate balances for 0% or teaser APR offers. They roll into the standard APR after their expiration date.</p>
@@ -93,6 +98,7 @@ export default {
           minPayment: 0,
           nextPaymentDate: new Date().toISOString().split('T')[0],
           promoBalances: [],
+          exclude: false,
         };
       }
       return {
@@ -101,6 +107,7 @@ export default {
         standardApr: Number(card.standardApr ?? card.apr ?? 0),
         minPayment: Number(card.minPayment || 0),
         nextPaymentDate: card.nextPaymentDate || new Date().toISOString().split('T')[0],
+        exclude: Boolean(card.exclude),
         promoBalances: (card.promoBalances || []).map((promo) => ({
           id: promo.id || `${Date.now()}-${Math.random()}`,
           amount: Number(promo.amount || 0),
@@ -177,6 +184,14 @@ export default {
 }
 .add-promo {
   align-self: flex-start;
+}
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-weight: 600;
+  color: #374151;
 }
 .helper {
   margin: 0 0 8px;
